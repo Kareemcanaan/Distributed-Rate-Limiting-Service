@@ -1,0 +1,91 @@
+#!/usr/bin/env escript
+%% Rate Limiter CLI Tool
+
+-module(rate_limiter_cli).
+-export([main/1]).
+
+main([]) ->
+    print_help();
+
+main(["help"]) ->
+    print_help();
+
+main(["test"]) ->
+    io:format("Running integration tests...~n~n"),
+    halt(os:cmd("escript tests/integration_test.erl"));
+
+main(["examples"]) ->
+    io:format("Running all examples...~n~n"),
+    os:cmd("escript examples/basic_rate_limiting.erl"),
+    io:format("~n"),
+    os:cmd("escript examples/fault_tolerance_demo.erl"),
+    io:format("~n"),
+    halt(os:cmd("escript examples/hot_reload_demo.erl"));
+
+main(["example", Name]) ->
+    Script = case Name of
+        "basic" -> "examples/basic_rate_limiting.erl";
+        "fault-tolerance" -> "examples/fault_tolerance_demo.erl";
+        "hot-reload" -> "examples/hot_reload_demo.erl";
+        "distributed" -> "examples/distributed_node.erl";
+        _ ->
+            io:format("Unknown example: ~s~n", [Name]),
+            io:format("Available examples: basic, fault-tolerance, hot-reload, distributed~n"),
+            halt(1)
+    end,
+    halt(os:cmd("escript " ++ Script));
+
+main(["load"]) ->
+    io:format("Starting load test...~n"),
+    halt(os:cmd("escript tests/load_test.erl"));
+
+main(["benchmark"]) ->
+    io:format("Running benchmarks...~n~n"),
+    halt(os:cmd("escript tests/integration_test.erl"));
+
+main(["compile"]) ->
+    io:format("Compiling project...~n"),
+    os:cmd("escript rebar3 compile"),
+    io:format("Done!~n");
+
+main(["shell"]) ->
+    io:format("Starting interactive shell...~n"),
+    os:cmd("escript rebar3 shell");
+
+main(["version"]) ->
+    io:format("Rate Limiter v0.1.0~n"),
+    io:format("Erlang/OTP 28.1.1~n");
+
+main(Args) ->
+    io:format("Unknown command: ~p~n~n", [Args]),
+    print_help(),
+    halt(1).
+
+print_help() ->
+    io:format("~n"),
+    io:format("Rate Limiter - Distributed Hot-Reloadable Rate Limiting Service~n"),
+    io:format("~n"),
+    io:format("Usage: rate_limiter <command>~n"),
+    io:format("~n"),
+    io:format("Commands:~n"),
+    io:format("  test                    Run integration tests~n"),
+    io:format("  examples                Run all examples~n"),
+    io:format("  example <name>          Run specific example~n"),
+    io:format("    - basic               Basic rate limiting~n"),
+    io:format("    - fault-tolerance     Fault tolerance demo~n"),
+    io:format("    - hot-reload          Hot code reloading~n"),
+    io:format("    - distributed         Distributed node~n"),
+    io:format("  load                    Run load test~n"),
+    io:format("  benchmark               Run performance benchmarks~n"),
+    io:format("  compile                 Compile the project~n"),
+    io:format("  shell                   Start interactive shell~n"),
+    io:format("  version                 Show version~n"),
+    io:format("  help                    Show this help~n"),
+    io:format("~n"),
+    io:format("Examples:~n"),
+    io:format("  rate_limiter test~n"),
+    io:format("  rate_limiter example basic~n"),
+    io:format("  rate_limiter load~n"),
+    io:format("~n").
+
+
